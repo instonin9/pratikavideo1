@@ -1,4 +1,5 @@
-<?php require 'db.php';
+<?php
+require_once 'db.php';
 require_login();
 $user = current_user();
 
@@ -12,28 +13,35 @@ $stmt = $db->prepare("
 ");
 $stmt->execute([$user['id']]);
 $videos = $stmt->fetchAll();
-?>
-<!DOCTYPE html>
-<html lang="ru">
-<head><meta charset="utf-8"><title>Мои видео</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<header><div class="logo">Видеохостинг</div><nav><a href="index.php">Главная</a><a href="upload.php">Загрузить</a><a href="logout.php">Выход</a></nav></header>
-<div class="container">
-    <h1>Мои видео</h1>
-    <?php if (!$videos): ?>
+
+ob_start(); ?>
+<h1>Мои видео</h1>
+<?php if (!$videos): ?>
+    <div class="card" style="text-align:center;padding:40px;">
         <p>Вы ещё не загрузили ни одного видео.</p>
-    <?php else: ?>
-        <div class="video-grid">
-        <?php foreach ($videos as $v): ?>
-            <div class="video-item">
-                <h3><a href="video.php?id=<?= $v['id'] ?>"><?= e($v['title']) ?></a></h3>
-                <div class="meta"><?= e($v['created_at']) ?></div>
-                <div class="meta">Лайки: <?= $v['likes_count'] ?> · Дизлайки: <?= $v['dislikes_count'] ?></div>
-                <div class="meta">Статус: <span class="status status-<?= e($v['restriction']) ?>"><?= e($v['restriction']) ?></span></div>
+        <a href="upload.php" class="btn btn-primary">Загрузить первое видео</a>
+    </div>
+<?php else: ?>
+    <div class="video-grid">
+    <?php foreach ($videos as $v): ?>
+        <a href="video.php?id=<?= $v['id'] ?>" class="video-card">
+            <div class="video-thumb">
+                <video src="<?= e($v['file_path']) ?>" preload="metadata" muted></video>
+                <span class="badge"><?= e($v['restriction']) ?></span>
             </div>
-        <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-</div>
-</body>
-</html>
+            <div class="video-body">
+                <div class="video-title"><?= e($v['title']) ?></div>
+                <div class="video-meta"><?= e(date('d.m.Y H:i', strtotime($v['created_at']))) ?></div>
+                <div class="video-stats">
+                    <span>▲ <?= $v['likes_count'] ?></span>
+                    <span>▼ <?= $v['dislikes_count'] ?></span>
+                </div>
+            </div>
+        </a>
+    <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+<?php
+$content = ob_get_clean();
+$pageTitle = 'Мои видео';
+include 'layout.php';

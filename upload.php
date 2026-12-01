@@ -1,4 +1,5 @@
-<?php require 'db.php';
+<?php
+require_once 'db.php';
 require_login();
 $user = current_user();
 $categories = $db->query("SELECT * FROM categories ORDER BY name")->fetchAll();
@@ -11,8 +12,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($title === '') $errors[] = 'Укажите название.';
     if ($categoryId <= 0) $errors[] = 'Выберите категорию.';
+
     if (!isset($_FILES['video']) || $_FILES['video']['error'] !== UPLOAD_ERR_OK) {
-        $errors[] = 'Загрузите видеофайл.';
+        $code = $_FILES['video']['error'] ?? -1;
+        $map = [
+            UPLOAD_ERR_INI_SIZE   => 'Файл больше upload_max_filesize.',
+            UPLOAD_ERR_FORM_SIZE  => 'Файл больше MAX_FILE_SIZE формы.',
+            UPLOAD_ERR_PARTIAL    => 'Файл загружен частично.',
+            UPLOAD_ERR_NO_FILE    => 'Файл не выбран.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Нет временной папки.',
+            UPLOAD_ERR_CANT_WRITE => 'Не удалось записать файл на диск.',
+            UPLOAD_ERR_EXTENSION  => 'Загрузка остановлена расширением PHP.',
+        ];
+        $errors[] = $map[$code] ?? ('Ошибка загрузки, код: ' . $code);
     } else {
         $ext = strtolower(pathinfo($_FILES['video']['name'], PATHINFO_EXTENSION));
         if ($ext !== 'mp4') $errors[] = 'Допустим только формат mp4.';
@@ -21,38 +33,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $filename = time() . '_' . bin2hex(random_bytes(4)) . '.mp4';
         $target = __DIR__ . '/uploads/' . $filename;
-        move_uploaded_file($_FILES['video']['tmp_name'], $target);
-        $stmt = $db->prepare("INSERT INTO videos (user_id, category_id, title, description, file_path) VALUES (?, ?, ?, ?, ?)");
-        $stmt->execute([$user['id'], $categoryId, $title, $description, 'uploads/' . $filename]);
-        header('Location: my_videos.php');
-        exit;
+        if (!move_uploaded_file($_FILES['video']['tmp_name'], $target)) {
+            $errors[] = 'Не удалось сохранить файл в uploads/.';
+        } else {
+            $stmt = $db->prepare("INSERT INTO videos (user_id, category_id, title, description, file_path) VALUES (?, ?, ?, ?, ?)");
+            $stmt->execute([$user['id'], $categoryId, $title, $description, 'uploads/' . $filename]);
+            header('Location: my_videos.php');
+            exit;
+        }
     }
 }
-?>
-<!DOCTYPE html>
-<html lang="ru">
-<head><meta charset="utf-8"><title>Загрузка видео</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<header><div class="logo">Видеохостинг</div><nav><a href="index.php">Главная</a><a href="my_videos.php">Мои видео</a><a href="logout.php">Выход</a></nav></header>
-<div class="container">
-    <div class="card" style="max-width:600px;margin:0 auto;">
-        <h1>Загрузить видео</h1>
-        <?php foreach ($errors as $e): ?><div class="error"><?= e($e) ?></div><?php endforeach; ?>
-        <form method="post" enctype="multipart/form-data">
-            <label>Название<input type="text" name="title" value="<?= e($_POST['title'] ?? '') ?>"></label>
-            <label>Описание<textarea name="description" rows="3"><?= e($_POST['description'] ?? '') ?></textarea></label>
-            <label>Категория
-                <select name="category_id">
-                    <option value="">-- выберите --</option>
-                    <?php foreach ($categories as $c): ?>
-                        <option value="<?= $c['id'] ?>"><?= e($c['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label>Видеофайл (.mp4)<input type="file" name="video" accept="video/mp4"></label>
-            <button type="submit">Загрузить</button>
-        </form>
-    </div>
+
+ob_start(); ?>
+<div class="card" style="max-width:600px;margin:40px auto;">
+    <h1>Загрузить видео</h1>
+    <?php foreach ($errors as $err): ?><div class="error"><?= e($err) ?></div><?php endforeach; ?>
+    <form method="post" enctype="multipart/form-data">
+        <label>Название<input type="text" name="title" value="<?= e($_POST['title'] ?? '') ?>"></label>
+        <label>Описание<textarea name="description" rows="3"><?= e($_POST['description'] ?? '') ?></textarea></label>
+        <label>Категория
+            <select name="category_id">
+                <option value="">-- выберите --</option>
+                <?php foreach ($categories as $c): ?>
+                    <option value="<?= $c['id'] ?>" <?= (($_POST['category_id'] ?? '') == $c['id'] ? 'selected' : '') ?>><?= e($c['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label>Видеофайл (.mp4)<input type="file" name="video" accept="video/mp4"></label>
+        <button type="submit" class="btn btn-primary">Загрузить</button>
+    </form>
 </div>
-</body>
-</html>
+<?php
+$content = ob_get_clean();
+$pageTitle = 'Загрузка видео';
+include 'layout.php';

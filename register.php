@@ -1,5 +1,7 @@
-<?php require 'db.php';
+<?php
+require_once 'db.php';
 $errors = [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $email    = trim($_POST['email'] ?? '');
@@ -26,24 +28,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
-?>
-<!DOCTYPE html>
-<html lang="ru">
-<head><meta charset="utf-8"><title>Регистрация</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<header><div class="logo">Видеохостинг</div><nav><a href="index.php">Главная</a><a href="login.php">Вход</a></nav></header>
-<div class="container">
-    <div class="card" style="max-width:480px;margin:0 auto;">
-        <h1>Регистрация</h1>
-        <?php foreach ($errors as $e): ?><div class="error"><?= e($e) ?></div><?php endforeach; ?>
-        <form method="post">
-            <label>Никнейм<input type="text" name="username" value="<?= e($_POST['username'] ?? '') ?>"></label>
-            <label>Email<input type="email" name="email" value="<?= e($_POST['email'] ?? '') ?>"></label>
-            <label>Пароль<input type="password" name="password"></label>
-            <label>Повтор пароля<input type="password" name="password2"></label>
-            <button type="submit">Зарегистрироваться</button>
-        </form>
-    </div>
+
+ob_start(); ?>
+<div class="card" style="max-width:480px;margin:40px auto;">
+    <h1>Регистрация</h1>
+    <?php foreach ($errors as $err): ?><div class="error"><?= e($err) ?></div><?php endforeach; ?>
+    <form method="post">
+        <label>Никнейм<input type="text" name="username" value="<?= e($_POST['username'] ?? '') ?>"></label>
+        <label>Email<input type="email" name="email" value="<?= e($_POST['email'] ?? '') ?>"></label>
+        <label>Пароль<input type="password" name="password"></label>
+        <label>Повтор пароля<input type="password" name="password2"></label>
+        <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+    </form>
 </div>
-</body>
-</html>
+<?php
+$content = ob_get_clean();
+$pageTitle = 'Регистрация';
+include 'layout.php';

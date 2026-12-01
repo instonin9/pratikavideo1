@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 $dbFile = __DIR__ . '/videohost.sqlite';
 $db = new PDO('sqlite:' . $dbFile);
@@ -71,22 +73,28 @@ if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0775, true);
 }
 
-// Хелперы
-function current_user() {
-    global $db;
-    if (empty($_SESSION['user_id'])) return null;
-    $stmt = $db->prepare("SELECT * FROM users WHERE id = ?");
-    $stmt->execute([$_SESSION['user_id']]);
-    return $stmt->fetch();
-}
-
-function require_login() {
-    if (empty($_SESSION['user_id'])) {
-        header('Location: login.php');
-        exit;
+// Хелперы (с защитой от повторного объявления)
+if (!function_exists('current_user')) {
+    function current_user() {
+        global $db;
+        if (empty($_SESSION['user_id'])) return null;
+        $stmt = $db->prepare("SELECT * FROM users WHERE id = ?");
+        $stmt->execute([$_SESSION['user_id']]);
+        return $stmt->fetch();
     }
 }
 
-function e($s) {
-    return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
+if (!function_exists('require_login')) {
+    function require_login() {
+        if (empty($_SESSION['user_id'])) {
+            header('Location: login.php');
+            exit;
+        }
+    }
+}
+
+if (!function_exists('e')) {
+    function e($s) {
+        return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
+    }
 }
