@@ -1,0 +1,17 @@
+{
+    "name": "ganal/video-site",
+    "autoload": {
+        "psr-4": {
+            "Ganal\\VideoSite\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "instonin9",
+            "email": "instonin9@users.noreply.github.com"
+        }
+    ],
+    "require": {
+        "vlucas/phpdotenv": "^5.8"
+    }
+}

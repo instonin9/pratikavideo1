@@ -1,12 +1,21 @@
 <?php
+// Подключаем автозагрузчик Composer
+require_once __DIR__ . '/vendor/autoload.php';
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Конфигурация (в реальном проекте — из .env, тут для простоты)
 $dbFile = __DIR__ . '/videohost.sqlite';
-$db = new PDO('sqlite:' . $dbFile);
-$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+try {
+    $db = new PDO('sqlite:' . $dbFile);
+    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    die('Ошибка подключения к БД: ' . $e->getMessage());
+}
 
 // Создание таблиц
 $db->exec("
@@ -82,20 +91,17 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 ");
 
-// Добавляем колонку avatar, если её ещё нет (для старых баз)
+// Миграция для старых баз: добавляем avatar, если нет
 try {
     $db->exec("ALTER TABLE users ADD COLUMN avatar TEXT DEFAULT NULL");
-} catch (PDOException $e) {
-    // Колонка уже существует
-}
+} catch (PDOException $e) {}
 
-// Начальные категории
+// Начальные данные
 $count = $db->query("SELECT COUNT(*) FROM categories")->fetchColumn();
 if ($count == 0) {
     $db->exec("INSERT INTO categories (name) VALUES ('Обучение'), ('Развлечения'), ('Музыка'), ('Спорт'), ('Новости')");
 }
 
-// Админ по умолчанию
 $admin = $db->query("SELECT id FROM users WHERE username = 'admin'")->fetch();
 if (!$admin) {
     $stmt = $db->prepare("INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, 'admin')");
@@ -108,7 +114,7 @@ foreach (['uploads', 'avatars'] as $dir) {
     if (!is_dir($path)) mkdir($path, 0775, true);
 }
 
-// Хелперы
+// Хелперы (с защитой function_exists)
 if (!function_exists('current_user')) {
     function current_user() {
         global $db;
