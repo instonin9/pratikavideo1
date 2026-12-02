@@ -1,40 +1,44 @@
-/* ---------- Переменные ---------- */
 :root {
-    --bg: #f6f7f9;
+    --bg: #f4f9f4;
     --surface: #ffffff;
-    --surface-2: #f0f2f5;
-    --text: #0f172a;
-    --text-muted: #64748b;
-    --border: #e2e8f0;
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --danger: #dc2626;
-    --success: #16a34a;
-    --warning: #d97706;
-    --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
-    --shadow-md: 0 4px 12px rgba(15,23,42,.08);
-    --shadow-lg: 0 12px 32px rgba(15,23,42,.12);
+    --surface-2: #e8f3e8;
+    --text: #1e3a2f;
+    --text-muted: #5c7a6a;
+    --border: #d1e5d1;
+    --primary: #6baa75;
+    --primary-hover: #559a60;
+    --danger: #d97706;
+    --success: #4caf50;
+    --warning: #f59e0b;
+    --shadow-sm: 0 1px 2px rgba(30, 58, 47, .06);
+    --shadow-md: 0 4px 12px rgba(30, 58, 47, .08);
+    --shadow-lg: 0 12px 32px rgba(30, 58, 47, .12);
     --radius: 12px;
     --radius-sm: 8px;
-    --radius-lg: 20px;
     --transition: 180ms cubic-bezier(.4,0,.2,1);
 }
+.sidebar .video-card { flex-direction: row; }
+.sidebar .video-thumb { width: 140px; flex: 0 0 140px; aspect-ratio: 16/9; }
+.sidebar .video-body { padding: 10px 12px; }
+.sidebar .video-title { font-size: 14px; }
 
+.comment-avatar img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+}
 [data-theme="dark"] {
-    --bg: #0b1220;
-    --surface: #111a2e;
-    --surface-2: #1a2540;
-    --text: #e2e8f0;
-    --text-muted: #94a3b8;
-    --border: #1e293b;
-    --primary: #6366f1;
-    --primary-hover: #818cf8;
+    --bg: #0f1f18;
+    --surface: #162b22;
+    --surface-2: #1d382c;
+    --text: #e0f2e0;
+    --text-muted: #94b8a8;
+    --border: #2c4a3d;
+    --primary: #7bc47f;
+    --primary-hover: #8fd693;
     --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
     --shadow-md: 0 4px 12px rgba(0,0,0,.5);
     --shadow-lg: 0 12px 32px rgba(0,0,0,.6);
 }
 
-/* ---------- Базовое ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -52,13 +56,10 @@ a { color: var(--primary); text-decoration: none; transition: color var(--transi
 a:hover { color: var(--primary-hover); }
 h1, h2, h3 { line-height: 1.25; margin: 0 0 .5em; font-weight: 700; letter-spacing: -.02em; }
 h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
-h2 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); }
-h3 { font-size: 1.05rem; }
 
 .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px; }
 .main { padding-top: 28px; padding-bottom: 60px; min-height: 60vh; }
 
-/* ---------- Кнопки ---------- */
 .btn, button {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     font: inherit; font-weight: 600; cursor: pointer;
@@ -75,7 +76,6 @@ h3 { font-size: 1.05rem; }
 .btn-sm { padding: 7px 14px; font-size: 14px; }
 .btn-ghost { background: transparent; border-color: var(--border); }
 
-/* ---------- Формы ---------- */
 form label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
 form input, form textarea, form select {
     width: 100%; padding: 11px 14px; margin-top: 6px;
@@ -89,7 +89,6 @@ form input:focus, form textarea:focus, form select:focus {
 }
 form textarea { resize: vertical; min-height: 90px; }
 
-/* ---------- Шапка ---------- */
 .site-header {
     position: sticky; top: 0; z-index: 50;
     background: color-mix(in srgb, var(--surface) 85%, transparent);
@@ -126,19 +125,24 @@ form textarea { resize: vertical; min-height: 90px; }
 .nav-link { color: var(--text-muted); font-weight: 500; }
 .nav-link:hover { color: var(--text); }
 
-/* Аватар + dropdown */
-.user-menu { position: relative; }
+.user-menu { position: relative; display: flex; align-items: center; }
+.avatar-link { display: block; text-decoration: none; }
 .avatar {
-    width: 36px; height: 36px; border-radius: 50%; padding: 0;
-    background: var(--primary); color: #fff; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-weight: 700; font-size: 16px;
+    overflow: hidden; transition: box-shadow var(--transition);
 }
+.avatar:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
 .user-dropdown {
     position: absolute; right: 0; top: calc(100% + 8px);
     min-width: 220px; background: var(--surface);
     border: 1px solid var(--border); border-radius: var(--radius);
     box-shadow: var(--shadow-lg); padding: 8px;
     opacity: 0; pointer-events: none; transform: translateY(-6px);
-    transition: all var(--transition);
+    transition: all var(--transition); z-index: 100;
 }
 .user-menu.open .user-dropdown { opacity: 1; pointer-events: auto; transform: translateY(0); }
 .user-dropdown a {
@@ -157,7 +161,6 @@ form textarea { resize: vertical; min-height: 90px; }
     background: var(--surface-2); border: 1px solid var(--border);
 }
 
-/* ---------- Сетка видео ---------- */
 .video-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -190,7 +193,6 @@ form textarea { resize: vertical; min-height: 90px; }
 .video-meta { color: var(--text-muted); font-size: 13px; display: flex; gap: 8px; flex-wrap: wrap; }
 .video-stats { display: flex; gap: 12px; font-size: 13px; color: var(--text-muted); }
 
-/* ---------- Страница просмотра ---------- */
 .watch-layout {
     display: grid; grid-template-columns: 1fr 340px; gap: 28px;
     align-items: start;
@@ -209,7 +211,6 @@ form textarea { resize: vertical; min-height: 90px; }
     white-space: pre-wrap; color: var(--text);
 }
 
-/* Комментарии */
 .comments { margin-top: 28px; }
 .comments h2 { margin-bottom: 14px; }
 .comment-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
@@ -226,7 +227,6 @@ form textarea { resize: vertical; min-height: 90px; }
 .comment-date { color: var(--text-muted); font-size: 12px; }
 .comment-text { margin-top: 4px; white-space: pre-wrap; }
 
-/* Сайдбар */
 .sidebar { display: flex; flex-direction: column; gap: 16px; }
 .sidebar-title { font-size: 15px; color: var(--text-muted); font-weight: 600; }
 .sidebar .video-card { flex-direction: row; }
@@ -234,7 +234,6 @@ form textarea { resize: vertical; min-height: 90px; }
 .sidebar .video-body { padding: 10px 12px; }
 .sidebar .video-title { font-size: 14px; }
 
-/* ---------- Админ-таблица ---------- */
 .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
 table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.data th, table.data td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -255,20 +254,50 @@ table.data tr:hover td { background: var(--surface-2); }
 .error { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
 .success { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
 
-/* ---------- Skeleton ---------- */
-.skeleton {
-    background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.2s infinite;
-    border-radius: var(--radius-sm);
+.profile-header {
+    display: flex; gap: 24px; align-items: center;
+    padding: 28px 0; border-bottom: 1px solid var(--border); margin-bottom: 22px;
 }
-@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.profile-avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 40px; font-weight: 800;
+    display: grid; place-items: center; overflow: hidden;
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-avatar.editable { cursor: pointer; position: relative; transition: box-shadow var(--transition); }
+.profile-avatar.editable:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent); }
+.profile-avatar.editable::after {
+    content: "📷"; position: absolute; bottom: 0; right: 0;
+    background: var(--surface); border-radius: 50%; width: 28px; height: 28px;
+    display: grid; place-items: center; font-size: 14px;
+    box-shadow: var(--shadow-sm);
+}
+.profile-info h1 { margin: 0 0 6px; }
+.profile-meta { display: flex; gap: 16px; color: var(--text-muted); font-size: 14px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+.tab {
+    padding: 10px 16px; color: var(--text-muted); font-weight: 600;
+    border-bottom: 2px solid transparent; transition: color var(--transition), border-color var(--transition);
+}
+.tab.active { color: var(--text); border-color: var(--primary); }
+.tab:hover { color: var(--text); }
 
-/* ---------- Подвал ---------- */
 .site-footer { border-top: 1px solid var(--border); padding: 24px 0; margin-top: 40px; color: var(--text-muted); font-size: 14px; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 
-/* ---------- Адаптив ---------- */
+.stars-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: -1; overflow: hidden;
+}
+.star {
+    position: absolute; top: -10px;
+    background: var(--primary); border-radius: 50%;
+    opacity: 0.6; animation: fall linear infinite;
+}
+@keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
 @media (max-width: 1024px) {
     .watch-layout { grid-template-columns: 1fr; }
     .sidebar .video-card { flex-direction: row; }
@@ -286,9 +315,9 @@ table.data tr:hover td { background: var(--surface-2); }
     .header-inner { gap: 8px; }
     .logo-text { display: none; }
     .container { padding: 0 14px; }
+    .profile-header { flex-direction: column; text-align: center; }
 }
 
-/* ---------- Анимации появления ---------- */
 @media (prefers-reduced-motion: no-preference) {
     .fade-in { animation: fadeIn .4s ease both; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

@@ -1,6 +1,10 @@
 <?php
 require_once 'db.php';
+
 $q = trim($_GET['q'] ?? '');
+$page = max(1, (int)($_GET['page'] ?? 1));
+$perPage = 10;
+$offset = ($page - 1) * $perPage;
 
 $sql = "SELECT v.*, u.username,
     (SELECT COUNT(*) FROM likes l WHERE l.video_id = v.id AND l.is_like = 1) AS likes_count,
@@ -12,10 +16,21 @@ if ($q !== '') {
     $sql .= " AND v.title LIKE ?";
     $params[] = '%' . $q . '%';
 }
-$sql .= " ORDER BY v.created_at DESC LIMIT 10";
+$sql .= " ORDER BY v.created_at DESC LIMIT $perPage OFFSET $offset";
 $stmt = $db->prepare($sql);
 $stmt->execute($params);
 $videos = $stmt->fetchAll();
+
+$countSql = "SELECT COUNT(*) FROM videos WHERE restriction = 'none'";
+$countParams = [];
+if ($q !== '') {
+    $countSql .= " AND title LIKE ?";
+    $countParams[] = '%' . $q . '%';
+}
+$stmt = $db->prepare($countSql);
+$stmt->execute($countParams);
+$totalVideos = $stmt->fetchColumn();
+$totalPages = max(1, ceil($totalVideos / $perPage));
 
 ob_start(); ?>
 <h1><?= $q ? 'Результаты поиска: ' . e($q) : 'Последние видео' ?></h1>
@@ -42,6 +57,19 @@ ob_start(); ?>
         </a>
     <?php endforeach; ?>
     </div>
+
+    <!-- Пагинация -->
+    <?php if ($totalPages > 1): ?>
+    <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: center; align-items: center;">
+        <?php if ($page > 1): ?>
+            <a href="?page=<?= $page - 1 ?><?= $q ? '&q=' . urlencode($q) : '' ?>" class="btn btn-secondary">Назад</a>
+        <?php endif; ?>
+        <span>Страница <?= $page ?> из <?= $totalPages ?></span>
+        <?php if ($page < $totalPages): ?>
+            <a href="?page=<?= $page + 1 ?><?= $q ? '&q=' . urlencode($q) : '' ?>" class="btn btn-secondary">Вперед</a>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
 <?php endif; ?>
 <?php
 $content = ob_get_clean();
