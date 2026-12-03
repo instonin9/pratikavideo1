@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/db.php';
 if (!function_exists('e')) {
     require_once __DIR__ . '/db.php';
 }

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/db.php';
 require_once 'db.php';
 if (empty($_SESSION['user_id'])) { header('Location: login.php'); exit; }
 $videoId = (int)($_POST['video_id'] ?? 0);

@@ -1,21 +1,14 @@
 <?php
-// Подключаем автозагрузчик Composer
 require_once __DIR__ . '/vendor/autoload.php';
+
+use App\Database;
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Конфигурация (в реальном проекте — из .env, тут для простоты)
 $dbFile = __DIR__ . '/videohost.sqlite';
-
-try {
-    $db = new PDO('sqlite:' . $dbFile);
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    die('Ошибка подключения к БД: ' . $e->getMessage());
-}
+$db = Database::connect($dbFile);
 
 // Создание таблиц
 $db->exec("
@@ -91,17 +84,18 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 ");
 
-// Миграция для старых баз: добавляем avatar, если нет
+// Миграция для avatar
 try {
     $db->exec("ALTER TABLE users ADD COLUMN avatar TEXT DEFAULT NULL");
 } catch (PDOException $e) {}
 
-// Начальные данные
+// Категории
 $count = $db->query("SELECT COUNT(*) FROM categories")->fetchColumn();
 if ($count == 0) {
     $db->exec("INSERT INTO categories (name) VALUES ('Обучение'), ('Развлечения'), ('Музыка'), ('Спорт'), ('Новости')");
 }
 
+// Админ
 $admin = $db->query("SELECT id FROM users WHERE username = 'admin'")->fetch();
 if (!$admin) {
     $stmt = $db->prepare("INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, 'admin')");
@@ -112,28 +106,4 @@ if (!$admin) {
 foreach (['uploads', 'avatars'] as $dir) {
     $path = __DIR__ . '/' . $dir;
     if (!is_dir($path)) mkdir($path, 0775, true);
-}
-
-// Хелперы (с защитой function_exists)
-if (!function_exists('current_user')) {
-    function current_user() {
-        global $db;
-        if (empty($_SESSION['user_id'])) return null;
-        $stmt = $db->prepare("SELECT * FROM users WHERE id = ?");
-        $stmt->execute([$_SESSION['user_id']]);
-        return $stmt->fetch();
-    }
-}
-if (!function_exists('require_login')) {
-    function require_login() {
-        if (empty($_SESSION['user_id'])) {
-            header('Location: login.php');
-            exit;
-        }
-    }
-}
-if (!function_exists('e')) {
-    function e($s) {
-        return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
-    }
 }
